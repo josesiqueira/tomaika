@@ -1,0 +1,330 @@
+/* popup.css - Popup-specific styles */
+
+body {
+  width: 320px;
+  min-height: 400px;
+}
+
+.popup-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+}
+
+/* Header / Avatar Section */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.avatar-section {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.avatar-emoji {
+  font-size: 24px;
+}
+
+.level-badge {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.xp-bar-container {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  background-color: var(--color-bg-card);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.xp-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-info));
+  border-radius: var(--radius-full);
+  transition: width 0.5s ease;
+}
+
+.xp-text {
+  position: absolute;
+  right: var(--spacing-sm);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Timer Section */
+.timer-section {
+  text-align: center;
+  padding: var(--spacing-lg) 0;
+}
+
+.timer-type {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.timer-display {
+  font-family: var(--font-mono);
+  font-size: 56px;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: 2px;
+  transition: color 0.3s ease;
+}
+
+/* Timer state colors */
+body.state-focus .timer-display {
+  color: var(--color-focus);
+}
+
+body.state-short-break .timer-display {
+  color: var(--color-short-break);
+}
+
+body.state-long-break .timer-display {
+  color: var(--color-long-break);
+}
+
+body.state-paused .timer-display {
+  color: var(--color-paused);
+}
+
+.timer-controls {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: center;
+  margin-top: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.timer-controls .btn {
+  min-width: 80px;
+}
+
+/* Stats Section */
+.stats-section {
+  display: flex;
+  justify-content: space-around;
+  padding: var(--spacing-md) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.stat-icon {
+  font-size: 18px;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+/* Challenge Section */
+.challenge-section {
+  padding: var(--spacing-sm) 0;
+}
+
+.challenge-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.challenge-icon {
+  font-size: 16px;
+}
+
+.challenge-title {
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.challenge-progress-container {
+  width: 100%;
+  height: 8px;
+  background-color: var(--color-bg-card);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.challenge-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-warning), var(--color-gold));
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
+}
+
+.challenge-progress-bar.completed {
+  background: linear-gradient(90deg, var(--color-success), var(--color-success-dark));
+}
+
+.challenge-progress-text {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-align: right;
+  margin-top: 4px;
+}
+
+/* Chest Section */
+.chest-section {
+  padding: var(--spacing-sm);
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.1), rgba(217, 119, 6, 0.1));
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(234, 179, 8, 0.3);
+}
+
+.chest-notification {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.chest-icon {
+  font-size: 24px;
+  animation: pulse 2s infinite;
+}
+
+.chest-text {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-gold);
+}
+
+/* Navigation Section */
+.nav-section {
+  display: flex;
+  justify-content: space-around;
+  padding-top: var(--spacing-sm);
+}
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--spacing-sm);
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+  background-color: var(--color-bg-card);
+  color: var(--color-text);
+}
+
+.nav-btn span:first-child {
+  font-size: 20px;
+}
+
+.nav-btn span:last-child {
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+/* Chest Modal */
+.modal-header {
+  margin-bottom: var(--spacing-lg);
+}
+
+.modal-icon {
+  font-size: 64px;
+  display: block;
+  margin-bottom: var(--spacing-md);
+  animation: pulse 1.5s infinite;
+}
+
+.modal-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-gold);
+}
+
+.modal-body {
+  padding: var(--spacing-md);
+}
+
+.modal-reward h3 {
+  color: var(--color-gold);
+  margin-bottom: var(--spacing-md);
+}
+
+.reward-content {
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.reward-quote {
+  font-size: 16px;
+  font-style: italic;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-sm);
+  line-height: 1.6;
+}
+
+.reward-author {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.reward-vocab {
+  text-align: left;
+}
+
+.vocab-word {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-xs);
+}
+
+.vocab-pos {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin-bottom: var(--spacing-sm);
+}
+
+.vocab-def {
+  font-size: 14px;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-sm);
+}
+
+.vocab-example {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  font-style: italic;
+}

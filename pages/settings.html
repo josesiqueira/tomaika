@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Tomaika Pomodoro</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="page-container">
+    <header class="page-header">
+      <h1>⚙️ TOMAIKA - Settings</h1>
+    </header>
+
+    <main class="settings-content">
+      <!-- Timer Settings -->
+      <section class="settings-section">
+        <h2>Timer</h2>
+        <div class="setting-group">
+          <label for="focusDuration">Focus duration</label>
+          <div class="input-group">
+            <input type="number" id="focusDuration" min="1" max="60" value="25">
+            <span>minutes</span>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label for="shortBreakDuration">Short break</label>
+          <div class="input-group">
+            <input type="number" id="shortBreakDuration" min="1" max="30" value="5">
+            <span>minutes</span>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label for="longBreakDuration">Long break</label>
+          <div class="input-group">
+            <input type="number" id="longBreakDuration" min="5" max="60" value="15">
+            <span>minutes</span>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label for="longBreakInterval">Long break after</label>
+          <div class="input-group">
+            <input type="number" id="longBreakInterval" min="2" max="10" value="4">
+            <span>pomodoros</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Automation Settings -->
+      <section class="settings-section">
+        <h2>Automation</h2>
+        <div class="setting-group">
+          <label for="autoStartBreaks">Auto-start breaks</label>
+          <input type="checkbox" id="autoStartBreaks" checked>
+        </div>
+        <div class="setting-group">
+          <label for="autoStartFocus">Auto-start focus</label>
+          <input type="checkbox" id="autoStartFocus">
+        </div>
+      </section>
+
+      <!-- Notification Settings -->
+      <section class="settings-section">
+        <h2>Notifications</h2>
+        <div class="setting-group">
+          <label for="notificationSound">Sound</label>
+          <select id="notificationSound">
+            <option value="bell">Bell</option>
+            <option value="chime">Chime</option>
+            <option value="ding">Ding</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label for="desktopNotifications">Desktop notifications</label>
+          <input type="checkbox" id="desktopNotifications" checked>
+        </div>
+      </section>
+
+      <!-- Display Settings -->
+      <section class="settings-section">
+        <h2>Display</h2>
+        <div class="setting-group">
+          <label for="badgeDisplay">Badge shows</label>
+          <select id="badgeDisplay">
+            <option value="minutes">Minutes remaining</option>
+            <option value="today_count">Today's count</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Avatar Path -->
+      <section class="settings-section">
+        <h2>Avatar Path</h2>
+        <div class="setting-group">
+          <label for="selectedPath">Current path</label>
+          <select id="selectedPath">
+            <option value="owl">🦉 Owl Path</option>
+            <option value="corvid" disabled>🐦‍⬛ Corvid Path (Prestige to unlock)</option>
+          </select>
+        </div>
+        <p class="setting-note" id="pathNote">Complete the Owl Path (reach Level 8) to unlock the Corvid Path!</p>
+      </section>
+
+      <!-- Data Management -->
+      <section class="settings-section">
+        <h2>Data</h2>
+        <div class="button-group">
+          <button class="btn btn-secondary" id="exportBtn">Export Data</button>
+          <button class="btn btn-secondary" id="importBtn">Import Data</button>
+          <button class="btn btn-danger" id="resetBtn">Reset All</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" class="hidden">
+      </section>
+
+      <!-- About -->
+      <section class="settings-section">
+        <h2>About</h2>
+        <p class="about-text">
+          <strong>Tomaika Pomodoro</strong> v1.0.0<br>
+          A gamified pomodoro timer for focused work.<br>
+          <span class="text-muted">"Tomaika" - Your companion for productive focus sessions.</span>
+        </p>
+      </section>
+    </main>
+
+    <!-- Reset Confirmation Modal -->
+    <div class="modal hidden" id="resetModal">
+      <div class="modal-content">
+        <h2>⚠️ Reset All Data?</h2>
+        <p>This will delete all your progress, including:</p>
+        <ul>
+          <li>XP and level progress</li>
+          <li>Streak history</li>
+          <li>Collected quotes and vocabulary</li>
+          <li>All history data</li>
+        </ul>
+        <p><strong>This action cannot be undone.</strong></p>
+        <div class="button-group">
+          <button class="btn btn-secondary" id="cancelResetBtn">Cancel</button>
+          <button class="btn btn-danger" id="confirmResetBtn">Reset Everything</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="settings.js" type="module"></script>
+</body>
+</html>

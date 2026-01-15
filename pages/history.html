@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History - Tomaika Pomodoro</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="history.css">
+</head>
+<body>
+  <div class="page-container">
+    <header class="page-header">
+      <h1>🦉 TOMAIKA - Pomodoro History</h1>
+      <div class="week-selector">
+        <button class="btn btn-secondary btn-small" id="prevWeekBtn">← Previous</button>
+        <span id="weekLabel">This Week</span>
+        <button class="btn btn-secondary btn-small" id="nextWeekBtn">Next →</button>
+      </div>
+    </header>
+
+    <main class="history-content">
+      <!-- Stats Overview -->
+      <section class="stats-overview">
+        <div class="avatar-card">
+          <div class="avatar-image" id="avatarImage">🦉</div>
+          <div class="level-info">
+            <span class="level-number" id="levelNumber">Level 1</span>
+            <span class="level-title" id="levelTitle">Hatchling</span>
+          </div>
+          <div class="xp-bar-container">
+            <div class="xp-bar" id="xpBar" style="width: 0%"></div>
+          </div>
+          <span class="xp-label" id="xpLabel">0%</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-icon">🔥</span>
+            <span class="stat-value" id="currentStreak">0</span>
+            <span class="stat-label">Current Streak</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">📊</span>
+            <span class="stat-value" id="weeklyTotal">0</span>
+            <span class="stat-label">This Week</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">🏆</span>
+            <span class="stat-value" id="personalBest">0</span>
+            <span class="stat-label">Personal Best</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">⭐</span>
+            <span class="stat-value" id="totalXP">0</span>
+            <span class="stat-label">Total XP</span>
+          </div>
+        </div>
+
+        <div class="next-level-info" id="nextLevelInfo">
+          Next: <span id="nextLevelName">Apprentice</span> (<span id="xpToNext">400</span> XP to go)
+        </div>
+      </section>
+
+      <!-- Challenges Section -->
+      <section class="challenges-section">
+        <h2>🎯 CHALLENGES</h2>
+
+        <div class="challenge-card">
+          <div class="challenge-header">
+            <span class="challenge-type">Daily</span>
+            <span class="challenge-name" id="dailyChallengeName">Loading...</span>
+            <span class="challenge-reward" id="dailyChallengeReward">[50 XP]</span>
+          </div>
+          <div class="challenge-description" id="dailyChallengeDesc">Complete the daily challenge</div>
+          <div class="challenge-progress-container">
+            <div class="challenge-progress-bar" id="dailyProgressBar" style="width: 0%"></div>
+          </div>
+          <div class="challenge-progress-text" id="dailyProgressText">0/0</div>
+        </div>
+
+        <div class="challenge-card">
+          <div class="challenge-header">
+            <span class="challenge-type">Weekly</span>
+            <span class="challenge-name" id="weeklyChallengeName">Loading...</span>
+            <span class="challenge-reward" id="weeklyChallengeReward">[200 XP]</span>
+          </div>
+          <div class="challenge-description" id="weeklyChallengeDesc">Complete the weekly challenge</div>
+          <div class="challenge-progress-container">
+            <div class="challenge-progress-bar" id="weeklyProgressBar" style="width: 0%"></div>
+          </div>
+          <div class="challenge-progress-text" id="weeklyProgressText">0/0</div>
+        </div>
+      </section>
+
+      <!-- Daily History -->
+      <section class="daily-history">
+        <h2>📅 DAILY HISTORY</h2>
+
+        <div class="history-table-container">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Tier</th>
+                <th>🍅 Poms</th>
+                <th>☕ Short</th>
+                <th>🛋️ Long</th>
+                <th>XP</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <!-- Rows will be populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="empty-state hidden" id="emptyState">
+          <p>No history data yet. Start your first pomodoro!</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="history.js" type="module"></script>
+</body>
+</html>

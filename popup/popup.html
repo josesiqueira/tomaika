@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tomaika Pomodoro</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header: Avatar and Level -->
+    <header class="header">
+      <div class="avatar-section">
+        <span class="avatar-emoji" id="avatarEmoji">🦉</span>
+        <span class="level-badge" id="levelBadge">Lv.1 Hatchling</span>
+      </div>
+      <div class="xp-bar-container">
+        <div class="xp-bar" id="xpBar" style="width: 0%"></div>
+        <span class="xp-text" id="xpText">0%</span>
+      </div>
+    </header>
+
+    <!-- Timer Display -->
+    <section class="timer-section">
+      <div class="timer-type" id="timerType">Focus</div>
+      <div class="timer-display" id="timerDisplay">25:00</div>
+      <div class="timer-controls">
+        <button class="btn btn-primary" id="startBtn">Start Focus</button>
+        <button class="btn btn-secondary hidden" id="pauseBtn">Pause</button>
+        <button class="btn btn-secondary hidden" id="resumeBtn">Resume</button>
+        <button class="btn btn-danger hidden" id="stopBtn">Stop</button>
+        <button class="btn btn-secondary hidden" id="skipBtn">Skip</button>
+      </div>
+    </section>
+
+    <!-- Stats Row -->
+    <section class="stats-section">
+      <div class="stat-item">
+        <span class="stat-icon">🍅</span>
+        <span class="stat-value" id="todayPomodoros">0</span>
+        <span class="stat-label">Today</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-icon">🔥</span>
+        <span class="stat-value" id="streakDays">0</span>
+        <span class="stat-label">Streak</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-icon">⭐</span>
+        <span class="stat-value" id="personalBest">0</span>
+        <span class="stat-label">Best</span>
+      </div>
+    </section>
+
+    <!-- Challenge Display -->
+    <section class="challenge-section">
+      <div class="challenge-header">
+        <span class="challenge-icon">📋</span>
+        <span class="challenge-title">Daily: <span id="challengeName">Loading...</span></span>
+      </div>
+      <div class="challenge-progress-container">
+        <div class="challenge-progress-bar" id="challengeProgressBar" style="width: 0%"></div>
+      </div>
+      <div class="challenge-progress-text" id="challengeProgressText">0/0</div>
+    </section>
+
+    <!-- Chest Notification -->
+    <section class="chest-section hidden" id="chestSection">
+      <div class="chest-notification">
+        <span class="chest-icon" id="chestIcon">🎁</span>
+        <span class="chest-text" id="chestText">Chest ready!</span>
+        <button class="btn btn-small btn-gold" id="openChestBtn">Open</button>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <nav class="nav-section">
+      <button class="nav-btn" id="historyBtn" title="History">
+        <span>📊</span>
+        <span>History</span>
+      </button>
+      <button class="nav-btn" id="collectionBtn" title="Collection">
+        <span>📚</span>
+        <span>Collection</span>
+      </button>
+      <button class="nav-btn" id="settingsBtn" title="Settings">
+        <span>⚙️</span>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- Chest Opening Modal -->
+    <div class="modal hidden" id="chestModal">
+      <div class="modal-content">
+        <div class="modal-header" id="modalHeader">
+          <span class="modal-icon" id="modalIcon">🎁</span>
+          <h2 id="modalTitle">CHEST UNLOCKED!</h2>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <button class="btn btn-gold btn-large" id="openChestModalBtn">Open Chest</button>
+        </div>
+        <div class="modal-reward hidden" id="modalReward">
+          <h3>✨ YOU GOT ✨</h3>
+          <div class="reward-content" id="rewardContent"></div>
+          <button class="btn btn-primary" id="closeModalBtn">Add to Collection</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

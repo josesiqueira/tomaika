@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collection - Tomaika Pomodoro</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="collection.css">
+</head>
+<body>
+  <div class="page-container">
+    <header class="page-header">
+      <h1>📚 TOMAIKA - My Collection</h1>
+      <div class="filter-controls">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="quotes">Quotes</button>
+        <button class="filter-btn" data-filter="vocabulary">Vocabulary</button>
+      </div>
+    </header>
+
+    <main class="collection-content">
+      <!-- Collection Stats -->
+      <section class="collection-stats">
+        <div class="stat-badge">
+          <span class="stat-number" id="quotesCount">0</span>
+          <span class="stat-label">Quotes</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-number" id="vocabCount">0</span>
+          <span class="stat-label">Vocabulary</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-number" id="chestsOpened">0</span>
+          <span class="stat-label">Chests Opened</span>
+        </div>
+      </section>
+
+      <!-- Quotes Section -->
+      <section class="quotes-section" id="quotesSection">
+        <h2>QUOTES (<span id="quotesTotal">0</span> collected)</h2>
+
+        <!-- Tier IV - Obsidian -->
+        <div class="tier-group" id="tierIV">
+          <div class="tier-header">
+            <span class="tier-icon obsidian">⬛</span>
+            <span class="tier-name">TIER IV - OBSIDIAN</span>
+            <span class="tier-count" id="tierIVCount">(0)</span>
+          </div>
+          <div class="tier-content" id="tierIVContent">
+            <!-- Quotes will be populated here -->
+          </div>
+        </div>
+
+        <!-- Tier III - Gold -->
+        <div class="tier-group" id="tierIII">
+          <div class="tier-header">
+            <span class="tier-icon gold">🟨</span>
+            <span class="tier-name">TIER III - GOLD</span>
+            <span class="tier-count" id="tierIIICount">(0)</span>
+          </div>
+          <div class="tier-content" id="tierIIIContent">
+            <!-- Quotes will be populated here -->
+          </div>
+        </div>
+
+        <!-- Tier II - Silver -->
+        <div class="tier-group" id="tierII">
+          <div class="tier-header">
+            <span class="tier-icon silver">⬜</span>
+            <span class="tier-name">TIER II - SILVER</span>
+            <span class="tier-count" id="tierIICount">(0)</span>
+          </div>
+          <div class="tier-content" id="tierIIContent">
+            <!-- Quotes will be populated here -->
+          </div>
+        </div>
+
+        <!-- Tier I - Bronze -->
+        <div class="tier-group" id="tierI">
+          <div class="tier-header">
+            <span class="tier-icon bronze">🟫</span>
+            <span class="tier-name">TIER I - BRONZE</span>
+            <span class="tier-count" id="tierICount">(0)</span>
+          </div>
+          <div class="tier-content" id="tierIContent">
+            <!-- Quotes will be populated here -->
+          </div>
+        </div>
+
+        <div class="empty-state hidden" id="quotesEmpty">
+          <p>No quotes collected yet. Open treasure chests to collect quotes!</p>
+        </div>
+      </section>
+
+      <!-- Vocabulary Section -->
+      <section class="vocabulary-section" id="vocabularySection">
+        <h2>VOCABULARY (<span id="vocabTotal">0</span> collected)</h2>
+
+        <div class="vocabulary-grid" id="vocabularyGrid">
+          <!-- Vocabulary cards will be populated here -->
+        </div>
+
+        <div class="empty-state hidden" id="vocabEmpty">
+          <p>No vocabulary collected yet. Open treasure chests to learn new words!</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="collection.js" type="module"></script>
+</body>
+</html>
