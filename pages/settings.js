@@ -1,6 +1,6 @@
 // settings.js - Settings page logic
 
-import { Storage, DEFAULT_SETTINGS } from '../js/storage.js';
+import { Storage, DEFAULT_SETTINGS, STORAGE_KEYS } from '../js/storage.js';
 
 // DOM Elements
 const elements = {
@@ -140,11 +140,29 @@ async function exportData() {
 
   const a = document.createElement('a');
   a.href = url;
-  a.download = `sisu-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `tomaika-backup-${new Date().toISOString().split('T')[0]}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+// Validate and clamp imported settings
+function sanitizeSettings(settings) {
+  const s = { ...DEFAULT_SETTINGS };
+  if (settings && typeof settings === 'object') {
+    if (typeof settings.focusDuration === 'number') s.focusDuration = Math.max(1, Math.min(120, settings.focusDuration));
+    if (typeof settings.shortBreakDuration === 'number') s.shortBreakDuration = Math.max(1, Math.min(60, settings.shortBreakDuration));
+    if (typeof settings.longBreakDuration === 'number') s.longBreakDuration = Math.max(1, Math.min(60, settings.longBreakDuration));
+    if (typeof settings.longBreakInterval === 'number') s.longBreakInterval = Math.max(1, Math.min(10, settings.longBreakInterval));
+    if (typeof settings.autoStartBreaks === 'boolean') s.autoStartBreaks = settings.autoStartBreaks;
+    if (typeof settings.autoStartFocus === 'boolean') s.autoStartFocus = settings.autoStartFocus;
+    if (['none', 'bell', 'chime', 'ding'].includes(settings.notificationSound)) s.notificationSound = settings.notificationSound;
+    if (['minutes', 'today_count'].includes(settings.badgeDisplay)) s.badgeDisplay = settings.badgeDisplay;
+    if (['owl', 'corvid'].includes(settings.selectedPath)) s.selectedPath = settings.selectedPath;
+    if (typeof settings.desktopNotifications === 'boolean') s.desktopNotifications = settings.desktopNotifications;
+  }
+  return s;
 }
 
 // Import data
@@ -161,9 +179,17 @@ async function importData(event) {
       throw new Error('Invalid backup file');
     }
 
-    // Import each key
+    // Only import known storage keys
+    const allowedKeys = new Set(Object.values(STORAGE_KEYS));
     for (const [key, value] of Object.entries(data)) {
-      await Storage.set(key, value);
+      if (!allowedKeys.has(key)) continue;
+
+      // Sanitize settings specifically
+      if (key === 'settings') {
+        await Storage.set(key, sanitizeSettings(value));
+      } else {
+        await Storage.set(key, value);
+      }
     }
 
     alert('Data imported successfully! Refreshing...');

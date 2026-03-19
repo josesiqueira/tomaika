@@ -99,11 +99,13 @@ function setupEventListeners() {
   });
 }
 
-// Start update loop for timer display
+// Start update loop for timer display — computes time locally from endTime
 function startUpdateLoop() {
   updateInterval = setInterval(() => {
-    if (currentState && currentState.timerState.state !== 'idle' && currentState.timerState.state !== 'paused') {
-      loadState();
+    if (currentState && currentState.timerState.endTime && currentState.timerState.state !== 'idle' && currentState.timerState.state !== 'paused') {
+      const remaining = Math.max(0, Math.floor((currentState.timerState.endTime - Date.now()) / 1000));
+      currentState.timerState.timeRemaining = remaining;
+      elements.timerDisplay.textContent = formatTime(remaining);
     }
   }, 1000);
 }
@@ -308,22 +310,33 @@ async function handleOpenChest() {
     elements.modalBody.classList.add('hidden');
     elements.modalReward.classList.remove('hidden');
 
+    elements.rewardContent.textContent = '';
+
     if (response.reward.type === 'quote') {
-      elements.rewardContent.innerHTML = `
-        <blockquote class="reward-quote">
-          "${response.reward.item.text}"
-        </blockquote>
-        <cite class="reward-author">— ${response.reward.item.author}</cite>
-      `;
+      const bq = document.createElement('blockquote');
+      bq.className = 'reward-quote';
+      bq.textContent = `"${response.reward.item.text}"`;
+      const cite = document.createElement('cite');
+      cite.className = 'reward-author';
+      cite.textContent = `— ${response.reward.item.author}`;
+      elements.rewardContent.append(bq, cite);
     } else {
-      elements.rewardContent.innerHTML = `
-        <div class="reward-vocab">
-          <h4 class="vocab-word">${response.reward.item.word.toUpperCase()}</h4>
-          <p class="vocab-pos">${response.reward.item.partOfSpeech}</p>
-          <p class="vocab-def">${response.reward.item.definition}</p>
-          <p class="vocab-example">"${response.reward.item.examples[0]}"</p>
-        </div>
-      `;
+      const div = document.createElement('div');
+      div.className = 'reward-vocab';
+      const h4 = document.createElement('h4');
+      h4.className = 'vocab-word';
+      h4.textContent = response.reward.item.word.toUpperCase();
+      const pos = document.createElement('p');
+      pos.className = 'vocab-pos';
+      pos.textContent = response.reward.item.partOfSpeech;
+      const def = document.createElement('p');
+      def.className = 'vocab-def';
+      def.textContent = response.reward.item.definition;
+      const ex = document.createElement('p');
+      ex.className = 'vocab-example';
+      ex.textContent = `"${response.reward.item.examples[0]}"`;
+      div.append(h4, pos, def, ex);
+      elements.rewardContent.appendChild(div);
     }
   }
 }

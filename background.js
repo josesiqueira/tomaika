@@ -13,11 +13,22 @@ let timerState = {
   endTime: null
 };
 
+// Whether we've restored state from storage this service worker lifecycle
+let stateRestored = false;
+
+// Ensure timer state is restored from storage (handles service worker restarts)
+async function ensureStateRestored() {
+  if (stateRestored) return;
+  stateRestored = true;
+  await restoreTimerState();
+}
+
 // Initialize on install
 chrome.runtime.onInstalled.addListener(async () => {
   await Storage.initializeDefaults();
   await Challenges.getDailyChallenge();
   await Challenges.getWeeklyChallenge();
+  stateRestored = true;
   updateBadge();
 });
 
@@ -25,6 +36,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 chrome.runtime.onStartup.addListener(async () => {
   await Storage.initializeDefaults();
   await restoreTimerState();
+  stateRestored = true;
   updateBadge();
 });
 
@@ -44,8 +56,8 @@ async function restoreTimerState() {
         endTime: session.endTime
       };
 
-      // Restart alarms
-      startTimerAlarms(remaining);
+      // Restart completion alarm
+      startCompletionAlarm(remaining);
     } else if (session.state === 'paused') {
       timerState = {
         state: 'paused',
@@ -57,42 +69,34 @@ async function restoreTimerState() {
       // Timer expired while closed
       await handleTimerComplete();
     }
+  } else if (session.state === 'paused') {
+    timerState = {
+      state: 'paused',
+      timeRemaining: session.timeRemaining,
+      timerType: session.timerType,
+      endTime: null
+    };
   }
 }
 
 // Alarm handlers
 chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name === 'pomodoroTick') {
-    await handleTick();
-  } else if (alarm.name === 'pomodoroComplete') {
+  await ensureStateRestored();
+
+  if (alarm.name === 'pomodoroComplete') {
     await handleTimerComplete();
+  } else if (alarm.name === 'badgeUpdate') {
+    await updateBadge();
   }
 });
-
-async function handleTick() {
-  if (timerState.state === 'idle' || timerState.state === 'paused') {
-    return;
-  }
-
-  const now = Date.now();
-  timerState.timeRemaining = Math.max(0, Math.floor((timerState.endTime - now) / 1000));
-
-  await updateBadge();
-
-  // Broadcast state to popup
-  chrome.runtime.sendMessage({
-    type: 'timerUpdate',
-    state: timerState
-  }).catch(() => {});
-}
 
 async function handleTimerComplete() {
   const previousState = timerState.state;
   const previousType = timerState.timerType;
 
   // Clear alarms
-  await chrome.alarms.clear('pomodoroTick');
   await chrome.alarms.clear('pomodoroComplete');
+  await chrome.alarms.clear('badgeUpdate');
 
   if (previousType === 'focus') {
     await completedPomodoro();
@@ -110,24 +114,27 @@ async function handleTimerComplete() {
 }
 
 async function completedPomodoro() {
-  const today = await Storage.getToday();
-  const game = await Storage.getGame();
-  const settings = await Storage.getSettings();
+  // Load all needed data once upfront
+  const [today, game, settings] = await Promise.all([
+    Storage.getToday(),
+    Storage.getGame(),
+    Storage.getSettings()
+  ]);
 
   // Update today's stats
-  await Storage.updateToday({
+  const updatedToday = await Storage.updateToday({
     pomodoros: today.pomodoros + 1,
     focusMinutes: today.focusMinutes + settings.focusDuration
   });
 
   // Calculate and award XP
   const xpEarned = Gamification.calculatePomodoroXP(game.streak.current);
-  const xpResult = await Gamification.awardXP(xpEarned, 'pomodoro');
+  await Gamification.awardXP(xpEarned, 'pomodoro');
 
   // Update streak
   await Gamification.updateStreak();
 
-  // Check personal best
+  // Check personal best (uses fresh today from storage which now has incremented count)
   const pbResult = await Gamification.checkPersonalBest();
   if (pbResult.beaten) {
     await Gamification.awardXP(pbResult.xpBonus, 'personal_best');
@@ -142,8 +149,8 @@ async function completedPomodoro() {
     await Gamification.awardXP(challengeResults.weekly.xpReward, 'weekly_challenge');
   }
 
-  // Check for chest
-  await Gamification.checkChestEligibility();
+  // Check for chest (use updated today count)
+  await Gamification.checkChestEligibility(updatedToday.pomodoros);
 
   // Update session pomodoro count
   const session = await Storage.getSession();
@@ -225,19 +232,19 @@ async function startTimer(durationMinutes, type) {
     pausedAt: null
   });
 
-  startTimerAlarms(durationSeconds);
+  startCompletionAlarm(durationSeconds);
   await updateBadge();
 }
 
-function startTimerAlarms(durationSeconds) {
-  // Tick every second for accurate display
-  chrome.alarms.create('pomodoroTick', {
-    periodInMinutes: 1 / 60
-  });
-
-  // Completion alarm
+function startCompletionAlarm(durationSeconds) {
+  // Completion alarm — fires when the timer is done
   chrome.alarms.create('pomodoroComplete', {
     delayInMinutes: durationSeconds / 60
+  });
+
+  // Badge update alarm — every 30s (Chrome's minimum for MV3)
+  chrome.alarms.create('badgeUpdate', {
+    periodInMinutes: 0.5
   });
 }
 
@@ -246,8 +253,8 @@ async function pauseTimer() {
     return;
   }
 
-  await chrome.alarms.clear('pomodoroTick');
   await chrome.alarms.clear('pomodoroComplete');
+  await chrome.alarms.clear('badgeUpdate');
 
   const now = Date.now();
   const remaining = Math.max(0, Math.floor((timerState.endTime - now) / 1000));
@@ -289,13 +296,13 @@ async function resumeTimer() {
     pausedAt: null
   });
 
-  startTimerAlarms(timerState.timeRemaining);
+  startCompletionAlarm(timerState.timeRemaining);
   await updateBadge();
 }
 
 async function stopTimer() {
-  await chrome.alarms.clear('pomodoroTick');
   await chrome.alarms.clear('pomodoroComplete');
+  await chrome.alarms.clear('badgeUpdate');
 
   const settings = await Storage.getSettings();
 
@@ -316,14 +323,24 @@ async function stopTimer() {
 }
 
 async function skipTimer() {
-  await chrome.alarms.clear('pomodoroTick');
+  // Guard: only skip if timer is actually running (not idle/paused)
+  if (timerState.state === 'idle' || timerState.state === 'paused') {
+    return;
+  }
+
   await chrome.alarms.clear('pomodoroComplete');
+  await chrome.alarms.clear('badgeUpdate');
 
   // Just transition without awarding XP
   await transitionState(timerState.timerType);
 }
 
 async function updateBadge() {
+  // Recalculate time remaining from endTime for accuracy
+  if (timerState.endTime && timerState.state !== 'paused' && timerState.state !== 'idle') {
+    timerState.timeRemaining = Math.max(0, Math.floor((timerState.endTime - Date.now()) / 1000));
+  }
+
   const settings = await Storage.getSettings();
   const today = await Storage.getToday();
 
@@ -382,17 +399,14 @@ async function showNotification(timerType) {
     title,
     message
   });
-
-  // Play sound
-  if (settings.notificationSound !== 'none') {
-    // Sound playback would require offscreen document in MV3
-    // For now, the notification is the primary feedback
-  }
 }
 
 // Message handling from popup
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
+    // Ensure state is restored on every message (handles service worker restart)
+    await ensureStateRestored();
+
     switch (message.action) {
       case 'start':
         await startTimer(message.duration, message.type);
@@ -427,7 +441,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ state: timerState });
         break;
 
-      case 'getFullState':
+      case 'getFullState': {
         const [session, settings, game, today, dailyChallenge, weeklyChallenge, pendingChest] = await Promise.all([
           Storage.getSession(),
           Storage.getSettings(),
@@ -453,6 +467,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           pendingChest
         });
         break;
+      }
 
       case 'openChest':
         await handleOpenChest(sendResponse);
@@ -527,7 +542,12 @@ async function handleOpenChest(sendResponse) {
   // Mark chest as opened
   const game = await Storage.getGame();
   await Storage.updateGame({ chestsOpened: game.chestsOpened + 1 });
-  await Storage.setPendingChest({ available: false, tier: 1, earnedAt: null });
+  await Storage.setPendingChest({
+    available: false,
+    tier: 1,
+    earnedAt: null,
+    chestsEarnedToday: pending.chestsEarnedToday || 0
+  });
 
   sendResponse({ success: true, reward, chestTier: pending.tier });
 }

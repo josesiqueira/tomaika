@@ -3,26 +3,16 @@
 import { Storage } from './storage.js';
 import { getTodayDate, getWeekStart, hashString } from './utils.js';
 
-// Daily challenges pool
+// Daily challenges pool — only uses fields that are actually tracked:
+// today.pomodoros, today.focusMinutes, today.shortBreaks, today.longBreaks
 export const DAILY_CHALLENGES = [
-  {
-    id: 'early_bird',
-    name: 'Early Bird',
-    description: 'Complete 3 pomodoros before 10am',
-    target: 3,
-    xpReward: 50,
-    checkFn: (today, session) => {
-      // This requires tracking time of completion - simplified for now
-      return today.earlyPomodoros >= 3;
-    }
-  },
   {
     id: 'sprinter',
     name: 'Sprinter',
     description: 'Complete 6 pomodoros today',
     target: 6,
     xpReward: 50,
-    checkFn: (today) => today.pomodoros >= 6
+    progressKey: 'pomodoros'
   },
   {
     id: 'marathon',
@@ -30,39 +20,7 @@ export const DAILY_CHALLENGES = [
     description: 'Complete 12 pomodoros today',
     target: 12,
     xpReward: 50,
-    checkFn: (today) => today.pomodoros >= 12
-  },
-  {
-    id: 'night_scholar',
-    name: 'Night Scholar',
-    description: 'Complete a pomodoro after 9pm',
-    target: 1,
-    xpReward: 50,
-    checkFn: (today) => today.nightPomodoros >= 1
-  },
-  {
-    id: 'quick_start',
-    name: 'Quick Start',
-    description: 'Start your first pomodoro within 30min of opening browser',
-    target: 1,
-    xpReward: 50,
-    checkFn: (today) => today.quickStart === true
-  },
-  {
-    id: 'zen_mode',
-    name: 'Zen Mode',
-    description: 'Complete 4 pomodoros without skipping breaks',
-    target: 4,
-    xpReward: 50,
-    checkFn: (today) => today.zenPomodoros >= 4
-  },
-  {
-    id: 'on_fire',
-    name: 'On Fire',
-    description: 'Complete 3 pomodoros in a row',
-    target: 3,
-    xpReward: 50,
-    checkFn: (today) => today.consecutivePomodoros >= 3
+    progressKey: 'pomodoros'
   },
   {
     id: 'half_day',
@@ -70,35 +28,75 @@ export const DAILY_CHALLENGES = [
     description: 'Accumulate 3 hours of focus time',
     target: 180,
     xpReward: 50,
-    checkFn: (today) => today.focusMinutes >= 180
+    progressKey: 'focusMinutes'
   },
   {
-    id: 'no_skip',
-    name: 'No Skip',
-    description: 'Complete 5 pomodoros without skipping any',
+    id: 'warm_up',
+    name: 'Warm Up',
+    description: 'Complete 4 pomodoros today',
+    target: 4,
+    xpReward: 50,
+    progressKey: 'pomodoros'
+  },
+  {
+    id: 'deep_work',
+    name: 'Deep Work',
+    description: 'Accumulate 2 hours of focus time',
+    target: 120,
+    xpReward: 50,
+    progressKey: 'focusMinutes'
+  },
+  {
+    id: 'eight_ball',
+    name: 'Eight Ball',
+    description: 'Complete 8 pomodoros today',
+    target: 8,
+    xpReward: 50,
+    progressKey: 'pomodoros'
+  },
+  {
+    id: 'full_day',
+    name: 'Full Day',
+    description: 'Accumulate 5 hours of focus time',
+    target: 300,
+    xpReward: 50,
+    progressKey: 'focusMinutes'
+  },
+  {
+    id: 'solid_five',
+    name: 'Solid Five',
+    description: 'Complete 5 pomodoros today',
     target: 5,
     xpReward: 50,
-    checkFn: (today) => today.noSkipPomodoros >= 5
+    progressKey: 'pomodoros'
   },
   {
-    id: 'power_hour',
-    name: 'Power Hour',
-    description: 'Complete 2 pomodoros within 1 hour',
-    target: 2,
+    id: 'ten_strong',
+    name: 'Ten Strong',
+    description: 'Complete 10 pomodoros today',
+    target: 10,
     xpReward: 50,
-    checkFn: (today) => today.powerHourComplete === true
+    progressKey: 'pomodoros'
+  },
+  {
+    id: 'focus_hour',
+    name: 'Focus Hour',
+    description: 'Accumulate 1 hour of focus time',
+    target: 60,
+    xpReward: 50,
+    progressKey: 'focusMinutes'
   }
 ];
 
-// Weekly challenges pool
+// Weekly challenges pool — uses data derivable from history + today
 export const WEEKLY_CHALLENGES = [
   {
     id: 'consistent',
     name: 'Consistent',
-    description: 'At least 4 pomodoros every day this week',
-    target: 7,
+    description: 'Complete at least 4 pomodoros on 5 different days',
+    target: 5,
     xpReward: 200,
-    checkFn: (weekData) => weekData.daysWithFourPlus >= 7
+    progressType: 'daysWithFourPlus'
   },
   {
     id: 'fifty_club',
@@ -106,7 +104,7 @@ export const WEEKLY_CHALLENGES = [
     description: '50 total pomodoros this week',
     target: 50,
     xpReward: 200,
-    checkFn: (weekData) => weekData.totalPomodoros >= 50
+    progressType: 'weeklyPomodoros'
   },
   {
     id: 'century',
@@ -114,7 +112,7 @@ export const WEEKLY_CHALLENGES = [
     description: '100 total pomodoros this week',
     target: 100,
     xpReward: 200,
-    checkFn: (weekData) => weekData.totalPomodoros >= 100
+    progressType: 'weeklyPomodoros'
   },
   {
     id: 'streak_lord',
@@ -122,31 +120,31 @@ export const WEEKLY_CHALLENGES = [
     description: 'Maintain a 7-day streak',
     target: 7,
     xpReward: 200,
-    checkFn: (weekData, game) => game.streak.current >= 7
+    progressType: 'streak'
   },
   {
-    id: 'beat_yourself',
-    name: 'Beat Yourself',
-    description: 'Beat your previous weekly record',
-    target: 0, // Dynamic
+    id: 'weekly_thirty',
+    name: 'Weekly Thirty',
+    description: '30 total pomodoros this week',
+    target: 30,
     xpReward: 200,
-    checkFn: (weekData) => weekData.beatWeeklyRecord === true
+    progressType: 'weeklyPomodoros'
   },
   {
-    id: 'weekend_warrior',
-    name: 'Weekend Warrior',
-    description: '10+ pomodoros on Saturday or Sunday',
-    target: 10,
+    id: 'focus_marathon',
+    name: 'Focus Marathon',
+    description: 'Accumulate 20 hours of focus time this week',
+    target: 1200,
     xpReward: 200,
-    checkFn: (weekData) => weekData.weekendPomodoros >= 10
+    progressType: 'weeklyFocusMinutes'
   },
   {
-    id: 'perfect_week',
-    name: 'Perfect Week',
-    description: 'Complete all 7 daily challenges',
-    target: 7,
+    id: 'three_day_streak',
+    name: 'Three Day Streak',
+    description: 'Complete at least 4 pomodoros on 3 different days',
+    target: 3,
     xpReward: 200,
-    checkFn: (weekData) => weekData.dailyChallengesCompleted >= 7
+    progressType: 'daysWithFourPlus'
   }
 ];
 
@@ -156,10 +154,8 @@ export const Challenges = {
    */
   selectDailyChallenge(date = getTodayDate()) {
     const seed = hashString(date);
-    // Use simpler challenges more often at the start
-    const availableChallenges = DAILY_CHALLENGES;
-    const index = seed % availableChallenges.length;
-    return availableChallenges[index];
+    const index = seed % DAILY_CHALLENGES.length;
+    return DAILY_CHALLENGES[index];
   },
 
   /**
@@ -226,25 +222,7 @@ export const Challenges = {
 
     // Update daily challenge progress
     if (dailyChallenge && !dailyChallenge.completed) {
-      let progress = 0;
-
-      // Calculate progress based on challenge type
-      switch (dailyChallenge.id) {
-        case 'sprinter':
-          progress = today.pomodoros;
-          break;
-        case 'marathon':
-          progress = today.pomodoros;
-          break;
-        case 'half_day':
-          progress = today.focusMinutes;
-          break;
-        case 'no_skip':
-          progress = today.pomodoros; // Simplified
-          break;
-        default:
-          progress = today.pomodoros;
-      }
+      const progress = today[dailyChallenge.progressKey] || 0;
 
       const completed = progress >= dailyChallenge.target;
       await Storage.setDailyChallenge({
@@ -260,17 +238,7 @@ export const Challenges = {
 
     // Update weekly challenge progress
     if (weeklyChallenge && !weeklyChallenge.completed) {
-      let progress = 0;
-
-      switch (weeklyChallenge.id) {
-        case 'fifty_club':
-        case 'century':
-          // Need to sum up the week's pomodoros
-          progress = await this.getWeeklyPomodoroCount();
-          break;
-        default:
-          progress = await this.getWeeklyPomodoroCount();
-      }
+      const progress = await this.getWeeklyProgress(weeklyChallenge);
 
       const completed = progress >= weeklyChallenge.target;
       await Storage.setWeeklyChallenge({
@@ -288,6 +256,30 @@ export const Challenges = {
   },
 
   /**
+   * Get progress for a weekly challenge based on its type
+   */
+  async getWeeklyProgress(challenge) {
+    switch (challenge.progressType) {
+      case 'weeklyPomodoros':
+        return await this.getWeeklyPomodoroCount();
+
+      case 'weeklyFocusMinutes':
+        return await this.getWeeklyFocusMinutes();
+
+      case 'daysWithFourPlus':
+        return await this.getDaysWithFourPlus();
+
+      case 'streak': {
+        const game = await Storage.getGame();
+        return game.streak.current;
+      }
+
+      default:
+        return await this.getWeeklyPomodoroCount();
+    }
+  },
+
+  /**
    * Get total pomodoros for current week
    */
   async getWeeklyPomodoroCount() {
@@ -297,7 +289,6 @@ export const Challenges = {
 
     let total = today.pomodoros;
 
-    // Add history entries from this week
     for (const day of history) {
       if (day.date >= weekStart && day.date !== today.date) {
         total += day.pomodoros;
@@ -308,12 +299,55 @@ export const Challenges = {
   },
 
   /**
+   * Get total focus minutes for current week
+   */
+  async getWeeklyFocusMinutes() {
+    const history = await Storage.getHistory();
+    const today = await Storage.getToday();
+    const weekStart = getWeekStart();
+
+    let total = today.focusMinutes || 0;
+
+    for (const day of history) {
+      if (day.date >= weekStart && day.date !== today.date) {
+        total += day.focusMinutes || 0;
+      }
+    }
+
+    return total;
+  },
+
+  /**
+   * Get number of days this week with 4+ pomodoros
+   */
+  async getDaysWithFourPlus() {
+    const history = await Storage.getHistory();
+    const today = await Storage.getToday();
+    const weekStart = getWeekStart();
+
+    let count = 0;
+
+    if (today.pomodoros >= 4) {
+      count++;
+    }
+
+    for (const day of history) {
+      if (day.date >= weekStart && day.date !== today.date && day.pomodoros >= 4) {
+        count++;
+      }
+    }
+
+    return count;
+  },
+
+  /**
    * Get challenge display info
    */
   getChallengeDisplayInfo(challenge) {
     if (!challenge) return null;
 
-    const progressPercent = Math.min(100, Math.round((challenge.progress / challenge.target) * 100));
+    const target = challenge.target || 1; // Prevent division by zero
+    const progressPercent = Math.min(100, Math.round((challenge.progress / target) * 100));
 
     return {
       name: challenge.name,

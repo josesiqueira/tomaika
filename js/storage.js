@@ -103,7 +103,8 @@ export const Storage = {
       [STORAGE_KEYS.PENDING_CHEST]: {
         available: false,
         tier: 1,
-        earnedAt: null
+        earnedAt: null,
+        chestsEarnedToday: 0
       }
     };
 
@@ -159,6 +160,11 @@ export const Storage = {
         focusMinutes: 0
       };
       await this.set(STORAGE_KEYS.TODAY, newToday);
+
+      // Reset daily chest counter
+      const pendingChest = await this.getPendingChest();
+      await this.setPendingChest({ ...pendingChest, chestsEarnedToday: 0 });
+
       return newToday;
     }
 
@@ -212,7 +218,8 @@ export const Storage = {
     return await this.get(STORAGE_KEYS.PENDING_CHEST) || {
       available: false,
       tier: 1,
-      earnedAt: null
+      earnedAt: null,
+      chestsEarnedToday: 0
     };
   },
 

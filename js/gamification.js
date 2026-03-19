@@ -201,20 +201,23 @@ export const Gamification = {
 
   /**
    * Check and update personal best
+   * Only awards bonus XP once per new record (when count first exceeds previous PB)
    */
   async checkPersonalBest() {
     const today = await Storage.getToday();
     const game = await Storage.getGame();
 
     if (today.pomodoros > game.personalBest.pomodoros) {
+      // Only award XP if this is the first pomodoro past the old record
+      const justBeaten = today.pomodoros === game.personalBest.pomodoros + 1;
+
       const personalBest = {
         pomodoros: today.pomodoros,
         date: today.date
       };
       await Storage.updateGame({ personalBest });
 
-      // Award bonus XP for beating personal best
-      return { beaten: true, xpBonus: 100 };
+      return { beaten: justBeaten, xpBonus: justBeaten ? 100 : 0 };
     }
 
     return { beaten: false, xpBonus: 0 };
@@ -232,20 +235,25 @@ export const Gamification = {
 
   /**
    * Check if user earned a chest
+   * @param {number} pomodoroCount - current pomodoro count for today (passed in to avoid extra storage read)
    */
-  async checkChestEligibility() {
-    const today = await Storage.getToday();
+  async checkChestEligibility(pomodoroCount) {
     const pending = await Storage.getPendingChest();
 
-    // Award chest every 4 pomodoros
-    if (today.pomodoros > 0 && today.pomodoros % 4 === 0 && !pending.available) {
+    // Award a chest every 4 pomodoros, using count-based check
+    // chestsEarnedToday tracks how many chests have been earned, so we never miss one
+    const chestsDeserved = Math.floor(pomodoroCount / 4);
+    const chestsEarnedToday = pending.chestsEarnedToday || 0;
+
+    if (chestsDeserved > chestsEarnedToday) {
       const game = await Storage.getGame();
       const tier = this.getChestTier(game.totalXP);
 
       await Storage.setPendingChest({
         available: true,
         tier: tier,
-        earnedAt: new Date().toISOString()
+        earnedAt: new Date().toISOString(),
+        chestsEarnedToday: chestsDeserved
       });
 
       return { earned: true, tier };

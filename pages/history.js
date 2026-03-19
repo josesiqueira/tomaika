@@ -39,8 +39,11 @@ const elements = {
 // State
 let currentWeekOffset = 0;
 
-// Level emojis
-const LEVEL_EMOJIS = ['🐣', '🦉', '🦉', '🦅', '🦉', '🦢', '👻', '👑'];
+// Level emojis (both paths)
+const LEVEL_EMOJIS = {
+  owl: ['🐣', '🦉', '🦉', '🦅', '🦉', '🦢', '👻', '👑'],
+  corvid: ['🐣', '🐦', '🐦‍⬛', '🐦‍⬛', '🪶', '🐦‍⬛', '🔮', '🌌']
+};
 
 // Initialize
 async function init() {
@@ -70,7 +73,7 @@ function updateStatsOverview(game, settings, today) {
   const levelIndex = Math.min(game.currentLevel - 1, 7);
 
   // Avatar and level
-  elements.avatarImage.textContent = LEVEL_EMOJIS[levelIndex];
+  elements.avatarImage.textContent = LEVEL_EMOJIS[path][levelIndex];
   elements.levelNumber.textContent = `Level ${game.currentLevel}`;
   elements.levelTitle.textContent = LEVEL_TITLES[path][levelIndex];
 
@@ -193,14 +196,28 @@ function updateHistoryTable(history, today) {
     const tier = getDailyTier(day.pomodoros);
     const row = document.createElement('tr');
 
-    row.innerHTML = `
-      <td>${formatDateDisplay(day.date)}</td>
-      <td><span class="tier-icon" title="${tier.name}">${tier.icon}</span></td>
-      <td>${day.pomodoros}</td>
-      <td>${day.shortBreaks || 0}</td>
-      <td>${day.longBreaks || 0}</td>
-      <td>+${day.xpEarned || 0}</td>
-    `;
+    const cells = [
+      formatDateDisplay(day.date),
+      null, // tier icon handled separately
+      day.pomodoros,
+      day.shortBreaks || 0,
+      day.longBreaks || 0,
+      `+${day.xpEarned || 0}`
+    ];
+
+    for (let i = 0; i < cells.length; i++) {
+      const td = document.createElement('td');
+      if (i === 1) {
+        const span = document.createElement('span');
+        span.className = 'tier-icon';
+        span.title = tier.name;
+        span.textContent = tier.icon;
+        td.appendChild(span);
+      } else {
+        td.textContent = cells[i];
+      }
+      row.appendChild(td);
+    }
 
     elements.historyTableBody.appendChild(row);
   }

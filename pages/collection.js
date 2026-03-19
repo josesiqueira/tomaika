@@ -109,13 +109,24 @@ function renderTierQuotes(container, quotes) {
   for (const quote of sorted) {
     const card = document.createElement('div');
     card.className = 'quote-card';
-    card.innerHTML = `
-      <blockquote class="quote-text">"${quote.text}"</blockquote>
-      <div class="quote-footer">
-        <cite class="quote-author">— ${quote.author}</cite>
-        <span class="quote-date">Collected: ${formatDateDisplay(quote.collectedAt.split('T')[0])}</span>
-      </div>
-    `;
+
+    const bq = document.createElement('blockquote');
+    bq.className = 'quote-text';
+    bq.textContent = `"${quote.text}"`;
+
+    const footer = document.createElement('div');
+    footer.className = 'quote-footer';
+
+    const cite = document.createElement('cite');
+    cite.className = 'quote-author';
+    cite.textContent = `— ${quote.author}`;
+
+    const dateSpan = document.createElement('span');
+    dateSpan.className = 'quote-date';
+    dateSpan.textContent = `Collected: ${formatDateDisplay(quote.collectedAt.split('T')[0])}`;
+
+    footer.append(cite, dateSpan);
+    card.append(bq, footer);
     container.appendChild(card);
   }
 }
@@ -142,23 +153,45 @@ function renderVocabulary(vocabulary) {
 
     const tierClass = `tier-${vocab.tier}`;
 
-    card.innerHTML = `
-      <div class="vocab-header ${tierClass}">
-        <h3 class="vocab-word">${vocab.word.toUpperCase()}</h3>
-        <span class="vocab-pronunciation">${vocab.pronunciation || ''}</span>
-        <span class="vocab-pos">${vocab.partOfSpeech}</span>
-      </div>
-      <div class="vocab-body">
-        <p class="vocab-definition">${vocab.definition}</p>
-        <div class="vocab-examples">
-          ${vocab.examples.map(ex => `<p class="vocab-example">"${ex}"</p>`).join('')}
-        </div>
-      </div>
-      <div class="vocab-footer">
-        <span class="vocab-date">Collected: ${formatDateDisplay(vocab.collectedAt.split('T')[0])}</span>
-      </div>
-    `;
+    // Header
+    const header = document.createElement('div');
+    header.className = `vocab-header ${tierClass}`;
+    const wordH3 = document.createElement('h3');
+    wordH3.className = 'vocab-word';
+    wordH3.textContent = vocab.word.toUpperCase();
+    const pron = document.createElement('span');
+    pron.className = 'vocab-pronunciation';
+    pron.textContent = vocab.pronunciation || '';
+    const pos = document.createElement('span');
+    pos.className = 'vocab-pos';
+    pos.textContent = vocab.partOfSpeech;
+    header.append(wordH3, pron, pos);
 
+    // Body
+    const body = document.createElement('div');
+    body.className = 'vocab-body';
+    const defP = document.createElement('p');
+    defP.className = 'vocab-definition';
+    defP.textContent = vocab.definition;
+    const examplesDiv = document.createElement('div');
+    examplesDiv.className = 'vocab-examples';
+    for (const ex of vocab.examples) {
+      const exP = document.createElement('p');
+      exP.className = 'vocab-example';
+      exP.textContent = `"${ex}"`;
+      examplesDiv.appendChild(exP);
+    }
+    body.append(defP, examplesDiv);
+
+    // Footer
+    const footer = document.createElement('div');
+    footer.className = 'vocab-footer';
+    const dateSpan = document.createElement('span');
+    dateSpan.className = 'vocab-date';
+    dateSpan.textContent = `Collected: ${formatDateDisplay(vocab.collectedAt.split('T')[0])}`;
+    footer.appendChild(dateSpan);
+
+    card.append(header, body, footer);
     elements.vocabularyGrid.appendChild(card);
   }
 }
