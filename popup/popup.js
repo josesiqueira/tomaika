@@ -360,6 +360,11 @@ function showChestModal() {
 async function handleOpenChest() {
   const response = await chrome.runtime.sendMessage({ action: 'openChest' });
 
+  if (!response || !response.success) {
+    console.error('openChest failed:', response);
+    return;
+  }
+
   if (response.success) {
     elements.modalBody.classList.add('hidden');
     elements.modalReward.classList.remove('hidden');

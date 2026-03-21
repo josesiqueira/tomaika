@@ -4,6 +4,8 @@ import { Storage, DEFAULT_SESSION } from './js/storage.js';
 import { Gamification } from './js/gamification.js';
 import { Challenges } from './js/challenges.js';
 import { formatMinutes } from './js/utils.js';
+import { QUOTES } from './js/quotes.js';
+import { VOCABULARY } from './js/vocabulary.js';
 
 // Timer state (in-memory for fast access)
 let timerState = {
@@ -477,7 +479,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
 
       case 'openChest':
-        await handleOpenChest(sendResponse);
+        try {
+          await handleOpenChest(sendResponse);
+        } catch (err) {
+          console.error('openChest error:', err);
+          sendResponse({ success: false, error: err.message });
+        }
         break;
 
       case 'dismissComplete':
@@ -505,10 +512,6 @@ async function handleOpenChest(sendResponse) {
     sendResponse({ success: false, error: 'No chest available' });
     return;
   }
-
-  // Import quotes and vocabulary
-  const { QUOTES } = await import('./js/quotes.js');
-  const { VOCABULARY } = await import('./js/vocabulary.js');
 
   // Decide content type (70% quote, 30% vocabulary)
   const isQuote = Math.random() < 0.7;
