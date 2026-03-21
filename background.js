@@ -169,38 +169,32 @@ async function transitionState(previousType) {
     const nextType = isLongBreak ? 'long_break' : 'short_break';
     const nextDuration = isLongBreak ? settings.longBreakDuration : settings.shortBreakDuration;
 
-    if (settings.autoStartBreaks) {
-      await startTimer(nextDuration, nextType);
-    } else {
-      timerState = {
-        state: 'idle',
-        timeRemaining: nextDuration * 60,
-        timerType: nextType,
-        endTime: null
-      };
-      await Storage.updateSession({
-        state: 'idle',
-        timerType: nextType,
-        timeRemaining: nextDuration * 60
-      });
-    }
+    timerState = {
+      state: 'idle',
+      timeRemaining: nextDuration * 60,
+      timerType: nextType,
+      endTime: null
+    };
+    await Storage.updateSession({
+      state: 'idle',
+      timerType: nextType,
+      timeRemaining: nextDuration * 60,
+      completedType: previousType
+    });
   } else {
     // After break
-    if (settings.autoStartFocus) {
-      await startTimer(settings.focusDuration, 'focus');
-    } else {
-      timerState = {
-        state: 'idle',
-        timeRemaining: settings.focusDuration * 60,
-        timerType: 'focus',
-        endTime: null
-      };
-      await Storage.updateSession({
-        state: 'idle',
-        timerType: 'focus',
-        timeRemaining: settings.focusDuration * 60
-      });
-    }
+    timerState = {
+      state: 'idle',
+      timeRemaining: settings.focusDuration * 60,
+      timerType: 'focus',
+      endTime: null
+    };
+    await Storage.updateSession({
+      state: 'idle',
+      timerType: 'focus',
+      timeRemaining: settings.focusDuration * 60,
+      completedType: previousType
+    });
   }
 
   await updateBadge();
@@ -229,7 +223,8 @@ async function startTimer(durationMinutes, type) {
     timeRemaining: durationSeconds,
     endTime: endTime,
     startedAt: Date.now(),
-    pausedAt: null
+    pausedAt: null,
+    completedType: null
   });
 
   startCompletionAlarm(durationSeconds);
@@ -316,7 +311,8 @@ async function stopTimer() {
   await Storage.updateSession({
     ...DEFAULT_SESSION,
     timeRemaining: settings.focusDuration * 60,
-    timerType: 'focus'
+    timerType: 'focus',
+    completedType: null
   });
 
   await updateBadge();
@@ -471,6 +467,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
       case 'openChest':
         await handleOpenChest(sendResponse);
+        break;
+
+      case 'dismissComplete':
+        await Storage.updateSession({ completedType: null });
+        sendResponse({ success: true });
         break;
 
       case 'updateSettings':

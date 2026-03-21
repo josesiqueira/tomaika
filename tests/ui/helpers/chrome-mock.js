@@ -13,6 +13,11 @@ function getDefaultFullState() {
       endTime: null,
       pomodorosCompleted: 0,
     },
+    session: {
+      state: 'idle',
+      currentPomodoro: 0,
+      completedType: null,
+    },
     settings: {
       focusDuration: 1500,
       shortBreakDuration: 300,
@@ -128,8 +133,11 @@ function getDefaultStorageData() {
 /**
  * Returns the Chrome API mock init script string to be injected via page.addInitScript().
  * This sets up window.chrome before any page scripts run.
+ *
+ * @param {object} storageOverrides - overrides merged into getDefaultStorageData()
+ * @param {object} fullStateOverrides - overrides deep-merged into getDefaultFullState()
  */
-function getChromeInitScript(storageOverrides = {}) {
+function getChromeInitScript(storageOverrides = {}, fullStateOverrides = {}) {
   const storageData = getDefaultStorageData();
   // Merge overrides
   for (const [key, value] of Object.entries(storageOverrides)) {
@@ -137,6 +145,14 @@ function getChromeInitScript(storageOverrides = {}) {
   }
 
   const fullState = getDefaultFullState();
+  // Deep-merge full state overrides (one level deep)
+  for (const [key, value] of Object.entries(fullStateOverrides)) {
+    if (typeof value === 'object' && value !== null && !Array.isArray(value) && fullState[key]) {
+      fullState[key] = { ...fullState[key], ...value };
+    } else {
+      fullState[key] = value;
+    }
+  }
 
   return `
     // In-memory storage for chrome.storage.local mock

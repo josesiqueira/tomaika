@@ -37,7 +37,12 @@ const elements = {
   modalReward: document.getElementById('modalReward'),
   rewardContent: document.getElementById('rewardContent'),
   openChestModalBtn: document.getElementById('openChestModalBtn'),
-  closeModalBtn: document.getElementById('closeModalBtn')
+  closeModalBtn: document.getElementById('closeModalBtn'),
+  completeModal: document.getElementById('completeModal'),
+  completeIcon: document.getElementById('completeIcon'),
+  completeTitle: document.getElementById('completeTitle'),
+  completeMessage: document.getElementById('completeMessage'),
+  completeActionBtn: document.getElementById('completeActionBtn')
 };
 
 // State
@@ -78,6 +83,7 @@ function setupEventListeners() {
   elements.openChestBtn.addEventListener('click', showChestModal);
   elements.openChestModalBtn.addEventListener('click', handleOpenChest);
   elements.closeModalBtn.addEventListener('click', hideChestModal);
+  elements.completeActionBtn.addEventListener('click', handleCompleteAction);
 
   elements.historyBtn.addEventListener('click', () => {
     chrome.tabs.create({ url: 'pages/history.html' });
@@ -130,6 +136,11 @@ function updateUI() {
 
   // Update chest
   updateChestSection(pendingChest);
+
+  // Show completion modal if an interval just finished
+  if (currentState.session.completedType) {
+    showCompleteModal(currentState.session.completedType, timerState.timerType);
+  }
 }
 
 function updateAvatarSection(game, settings) {
@@ -248,6 +259,49 @@ function updateChestSection(pendingChest) {
   } else {
     elements.chestSection.classList.add('hidden');
   }
+}
+
+// Completion modal
+function showCompleteModal(completedType, nextType) {
+  const config = {
+    focus: {
+      icon: '🎉',
+      title: 'Focus Complete!',
+      message: 'Great work! You earned a break.'
+    },
+    short_break: {
+      icon: '⏰',
+      title: 'Break Over!',
+      message: 'Ready to focus again?'
+    },
+    long_break: {
+      icon: '🔋',
+      title: 'Long Break Over!',
+      message: 'Fully recharged! Let\'s go!'
+    }
+  };
+
+  const nextLabels = {
+    focus: { text: 'Start Focus', className: 'btn btn-primary btn-large' },
+    short_break: { text: 'Start Break', className: 'btn btn-success btn-large' },
+    long_break: { text: 'Start Long Break', className: 'btn btn-info btn-large' }
+  };
+
+  const c = config[completedType] || config.focus;
+  const n = nextLabels[nextType] || nextLabels.focus;
+
+  elements.completeIcon.textContent = c.icon;
+  elements.completeTitle.textContent = c.title;
+  elements.completeMessage.textContent = c.message;
+  elements.completeActionBtn.textContent = n.text;
+  elements.completeActionBtn.className = n.className;
+  elements.completeModal.classList.remove('hidden');
+}
+
+async function handleCompleteAction() {
+  elements.completeModal.classList.add('hidden');
+  await chrome.runtime.sendMessage({ action: 'dismissComplete' });
+  await handleStart();
 }
 
 // Event handlers

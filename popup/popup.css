@@ -254,6 +254,29 @@ body.state-paused .timer-display {
   text-transform: uppercase;
 }
 
+/* Timer Complete Modal */
+.complete-modal-content {
+  text-align: center;
+}
+
+.complete-icon {
+  font-size: 56px;
+  margin-bottom: var(--spacing-md);
+}
+
+.complete-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-sm);
+}
+
+.complete-message {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-lg);
+}
+
 /* Chest Modal */
 .modal-header {
   margin-bottom: var(--spacing-lg);
