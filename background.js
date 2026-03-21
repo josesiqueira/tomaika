@@ -346,13 +346,13 @@ async function updateBadge() {
   let text = '';
   let color = '#666666';
 
-  if (timerState.state === 'idle' || timerState.state === 'paused') {
-    if (settings.badgeDisplay === 'today_count') {
-      text = today.pomodoros.toString();
-    } else {
-      text = formatMinutes(timerState.timeRemaining);
-    }
-    color = timerState.state === 'paused' ? '#888888' : '#666666';
+  if (timerState.state === 'idle') {
+    // No badge when idle — show the full icon
+    text = '';
+    color = '#666666';
+  } else if (timerState.state === 'paused') {
+    text = formatMinutes(timerState.timeRemaining);
+    color = '#888888';
   } else {
     text = formatMinutes(timerState.timeRemaining);
 
