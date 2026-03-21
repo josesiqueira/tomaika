@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timer Complete - Tomaika</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="transition.css">
+</head>
+<body>
+  <div class="transition-container">
+    <!-- Completed banner -->
+    <div class="complete-banner" id="completeBanner">
+      <span class="complete-icon" id="completeIcon"></span>
+      <h1 class="complete-title" id="completeTitle"></h1>
+      <p class="complete-subtitle" id="completeSubtitle"></p>
+    </div>
+
+    <!-- Progress overview -->
+    <div class="progress-section">
+      <h2 class="section-title">Today's Progress</h2>
+      <div class="progress-grid">
+        <div class="progress-card">
+          <span class="progress-emoji">🍅</span>
+          <span class="progress-value" id="pomodoroCount">0</span>
+          <span class="progress-label">Pomodoros</span>
+        </div>
+        <div class="progress-card">
+          <span class="progress-emoji">⏱️</span>
+          <span class="progress-value" id="focusMinutes">0</span>
+          <span class="progress-label">Focus Minutes</span>
+        </div>
+        <div class="progress-card">
+          <span class="progress-emoji">🔥</span>
+          <span class="progress-value" id="streakDays">0</span>
+          <span class="progress-label">Day Streak</span>
+        </div>
+        <div class="progress-card">
+          <span class="progress-emoji">⭐</span>
+          <span class="progress-value" id="personalBest">0</span>
+          <span class="progress-label">Best</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level / XP -->
+    <div class="level-section">
+      <div class="level-row">
+        <span class="level-emoji" id="levelEmoji">🦉</span>
+        <span class="level-text" id="levelText">Lv.1 Hatchling</span>
+      </div>
+      <div class="xp-bar-outer">
+        <div class="xp-bar-inner" id="xpBar" style="width: 0%"></div>
+      </div>
+      <span class="xp-label" id="xpLabel">0%</span>
+    </div>
+
+    <!-- Challenge progress -->
+    <div class="challenge-section" id="challengeSection">
+      <h2 class="section-title">Daily Challenge</h2>
+      <div class="challenge-row">
+        <span class="challenge-name" id="challengeName">—</span>
+        <span class="challenge-progress" id="challengeProgress">0/0</span>
+      </div>
+      <div class="challenge-bar-outer">
+        <div class="challenge-bar-inner" id="challengeBar" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Action button -->
+    <button class="btn btn-large action-btn" id="actionBtn"></button>
+
+    <p class="hint-text">This tab will close automatically when you continue.</p>
+  </div>
+
+  <script src="transition.js" type="module"></script>
+</body>
+</html>

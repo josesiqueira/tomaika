@@ -106,11 +106,12 @@ async function handleTimerComplete() {
     await Storage.updateToday({ longBreaks: (await Storage.getToday()).longBreaks + 1 });
   }
 
-  // Show notification
-  await showNotification(previousType);
-
   // Transition to next state
   await transitionState(previousType);
+
+  // Show notification and open transition page
+  await showNotification(previousType);
+  await openTransitionPage();
 }
 
 async function completedPomodoro() {
@@ -364,6 +365,16 @@ async function updateBadge() {
 
   await chrome.action.setBadgeText({ text });
   await chrome.action.setBadgeBackgroundColor({ color });
+}
+
+async function openTransitionPage() {
+  const url = chrome.runtime.getURL('pages/transition.html');
+  // Close any existing transition tabs first
+  const tabs = await chrome.tabs.query({ url });
+  for (const tab of tabs) {
+    await chrome.tabs.remove(tab.id);
+  }
+  await chrome.tabs.create({ url, active: true });
 }
 
 async function showNotification(timerType) {
